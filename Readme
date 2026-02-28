@@ -1,0 +1,63 @@
+# 🪢 Raksha Sutra & SafeYatra
+**An Active, Phygital Safety Network for High-Density Events**
+
+## 1. Project Overview
+Managing lost individuals at massive gatherings (like the Kumbh Mela) has historically relied on passive identification systems (RFID gates, static ID cards). **Raksha Sutra** transforms lost-and-found management from a passive waiting game into an active, real-time rescue operation. By pairing a low-cost physical wristband with an "Uber-like" digital dispatch system, it creates an immediate geolocation and volunteer-routing safety net.
+
+## 2. The Core Problem
+
+* **Hardware Dependency:** Traditional apps require the finder to download an application.
+* **Passive Waiting:** Even with QR codes, the burden is placed entirely on the stranger and the guardian to coordinate a meetup in a chaotic environment.
+* **Network Congestion:** High-density zones suffer from bandwidth drops, rendering standard internet-reliant communication useless.
+
+## 3. The "Raksha Sutra" Solution
+
+A hybrid (Phygital) ecosystem consisting of a Tyvek QR wristband, a frictionless Web View for strangers, and a Flutter-based mobile app for Guardians and rapid-response Volunteers.
+
+### How It Works (The Core Loop):
+
+1. **Scan:** A stranger finds a lost child and scans their Raksha Sutra wristband using any standard smartphone camera.
+2. **Auto-Capture:** A lightweight web page opens, instantly capturing a photo of the child and the stranger's exact GPS coordinates.
+3. **Notify:** The backend securely texts the guardian the photo and a Google Maps link.
+4. **Dispatch:** The Node.js server simultaneously queries MongoDB for nearby active volunteers (within a 500m radius) and pushes a real-time WebSocket alert to their Flutter apps.
+5. **Rescue:** The first volunteer to accept the alert is routed directly to the child's location via live map integration.
+
+## 4. Key Features
+
+### Phase 1: Core Identification
+
+* **Universal Lens Rescue:** Zero-friction scanning. Strangers do not need to download an app; the system works natively via Google Lens or default camera apps.
+* **Auto-Photo & Location Ping:** Captures visual proof and exact coordinates instantly upon scanning.
+* **IVR Fallback:** If internet bandwidth is critical, the system falls back to an automated IVR call to the guardian.
+
+### Phase 2: Active Dispatch (The Engine)
+
+* **Geospatial Volunteer Routing:** Utilizes MongoDB `$near` queries to find and dispatch the closest registered volunteer.
+* **The "Lookout" Geofence:** Guardians can trigger a preemptive 500m "Red Zone" alert, pushing the child's photo to all volunteers in that area before a scan even occurs.
+* **Smart PA Integration:** Auto-generates missing person scripts and pushes them via WebSockets to the dashboard of the nearest Public Announcement booth.
+* **Safe Haven Compass:** If no volunteers are within range, the stranger's web UI displays AR/Map directions to the nearest verified Police or Medical booth.
+
+### Phase 3: AI & System Intelligence
+
+* **"Netra" AI Face Search:** A computer vision module allowing volunteers to photograph a child who has lost their wristband and match their face against the database of active SOS alerts.
+* **Crowd Heatmap Analytics:** Admin dashboards plot high-frequency scan zones to help authorities proactively deploy personnel to choke points.
+
+## 5. System Architecture & Tech Stack
+
+This project utilizes a modern, decoupled architecture designed for high concurrency and cross-platform deployment.
+
+* **Frontend (Mobile App - Guardians/Volunteers):** Flutter (Riverpod for state management, Google Maps API, Mobile Scanner).
+* **Frontend (Web View - Strangers):** React.js / HTML5 (Geolocation API, HTML5 Camera Capture).
+* **Backend Framework:** Node.js with Express.js.
+* **Database:** MongoDB Atlas (Utilizing 2dsphere indexes for spatial data).
+* **Real-Time Communication:** Socket.io (Live tracking) & Firebase Cloud Messaging (FCM for push notifications).
+* **Cloud Storage:** AWS S3 / Cloudinary (Secure, temporary image hosting).
+
+## 6. Core Database Entities (MongoDB Schema Design)
+
+* **`User` (Guardian):** Stores contact info, linked `Child` IDs.
+* **`Child`:** Stores physical description, assigned Raksha Sutra QR ID, primary language.
+* **`Volunteer`:** Stores verified credentials, current `status` (Active/Busy), and a `2dsphere` location index updated in real-time.
+* **`RescueSession`:** Tracks an active event—timestamp, stranger's GPS ping, assigned volunteer ID, and resolution status.
+
+---
